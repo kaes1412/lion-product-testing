@@ -32,7 +32,6 @@ func (r *productRepoImpl) GetAll(ctx context.Context, f product.ProductFilter) (
 	query := "SELECT id, name, type, price, created_at FROM products WHERE 1=1"
 	var args []interface{}
 
-	// Logika Pencarian & Filter [cite: 5, 6]
 	if f.ID > 0 {
 		query += " AND id = ?"
 		args = append(args, f.ID)
@@ -46,7 +45,6 @@ func (r *productRepoImpl) GetAll(ctx context.Context, f product.ProductFilter) (
 		args = append(args, f.Type)
 	}
 
-	// Tambahan Filter Harga & Tanggal
 	if f.MinPrice > 0 {
 		query += " AND price >= ?"
 		args = append(args, f.MinPrice)
@@ -64,8 +62,7 @@ func (r *productRepoImpl) GetAll(ctx context.Context, f product.ProductFilter) (
 		args = append(args, f.EndDate)
 	}
 
-	// Logika Sorting
-	sortCol := "created_at" // Default: tanggal
+	sortCol := "created_at"
 	switch f.SortBy {
 	case "harga":
 		sortCol = "price"

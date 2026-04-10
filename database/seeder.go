@@ -3,7 +3,6 @@ package database
 import "database/sql"
 
 func Seed(db *sql.DB) error {
-	// Cek apakah data sudah ada agar tidak duplikat saat restart
 	var count int
 	db.QueryRow("SELECT COUNT(*) FROM products").Scan(&count)
 	if count > 0 {

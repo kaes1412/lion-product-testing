@@ -26,35 +26,48 @@ func (u *productUsecaseImpl) CreateProduct(ctx context.Context, p *product.Produ
 	}
 	err := u.repo.Create(ctx, p)
 	if err == nil {
-		// Invalidate cache setiap ada data baru (opsional namun best practice)
-		u.redis.FlushDB(ctx)
+		keys, _ := u.redis.Keys(ctx, "products:*").Result()
+		if len(keys) > 0 {
+			u.redis.Del(ctx, keys...)
+		}
 	}
 	return err
 }
 
 func (u *productUsecaseImpl) GetProducts(ctx context.Context, filter product.ProductFilter) ([]product.Product, error) {
-	// Buat cache key yang unik berdasarkan SEMUA parameter pencarian
-	cacheKey := fmt.Sprintf("products:id:%d:name:%s:type:%s:minP:%.2f:maxP:%.2f:startD:%s:endD:%s:sort:%s:dir:%s",
-		filter.ID, filter.Name, filter.Type, filter.MinPrice, filter.MaxPrice, filter.StartDate, filter.EndDate, filter.SortBy, filter.SortDir)
 
-	// 1. Coba ambil dari Redis
+	cacheKey := fmt.Sprintf(
+		"v1:products:id:%d:name:%s:type:%s:minP:%.2f:maxP:%.2f:startD:%s:endD:%s:sort:%s:dir:%s",
+		filter.ID,
+		filter.Name,
+		filter.Type,
+		filter.MinPrice,
+		filter.MaxPrice,
+		filter.StartDate,
+		filter.EndDate,
+		filter.SortBy,
+		filter.SortDir,
+	)
+
 	cachedData, err := u.redis.Get(ctx, cacheKey).Result()
 	if err == nil {
 		var products []product.Product
 		if json.Unmarshal([]byte(cachedData), &products) == nil {
 			return products, nil
 		}
+	} else if err != redis.Nil {
+		fmt.Println("redis error:", err)
 	}
 
-	// 2. Jika tidak ada di cache, ambil dari DB
 	products, err := u.repo.GetAll(ctx, filter)
 	if err != nil {
 		return nil, err
 	}
 
-	// 3. Simpan hasil DB ke Redis (Cache selama 1 menit)
 	if data, err := json.Marshal(products); err == nil {
-		u.redis.Set(ctx, cacheKey, data, 1*time.Minute)
+		if err := u.redis.Set(ctx, cacheKey, data, 1*time.Minute).Err(); err != nil {
+			fmt.Println("failed to set cache:", err)
+		}
 	}
 
 	return products, nil

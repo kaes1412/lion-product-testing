@@ -10,7 +10,7 @@ func RunMigration(db *sql.DB) error {
 			type ENUM( 'Sayuran', 'Protein', 'Buah', 'Snack') NOT NULL,
 			price DECIMAL(10,2) NOT NULL,
 			created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-			-- Indexing untuk mempercepat filter dan sorting
+			-- Indexing 
 			INDEX idx_name (name),
 			INDEX idx_type (type),
 			INDEX idx_price (price),

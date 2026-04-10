@@ -33,7 +33,6 @@ func (h *ProductHandler) Create(c *gin.Context) {
 }
 
 func (h *ProductHandler) GetAll(c *gin.Context) {
-	// Tangkap String Parameters
 	filter := product.ProductFilter{
 		Name:      c.Query("name"),
 		Type:      c.Query("type"),
@@ -43,21 +42,18 @@ func (h *ProductHandler) GetAll(c *gin.Context) {
 		SortDir:   c.Query("sort_dir"),
 	}
 
-	// Tangkap ID
 	if idStr := c.Query("id"); idStr != "" {
 		if id, err := strconv.ParseInt(idStr, 10, 64); err == nil {
 			filter.ID = id
 		}
 	}
 
-	// Tangkap Minimum Price
 	if minPStr := c.Query("min_price"); minPStr != "" {
 		if minP, err := strconv.ParseFloat(minPStr, 64); err == nil {
 			filter.MinPrice = minP
 		}
 	}
 
-	// Tangkap Maximum Price
 	if maxPStr := c.Query("max_price"); maxPStr != "" {
 		if maxP, err := strconv.ParseFloat(maxPStr, 64); err == nil {
 			filter.MaxPrice = maxP
